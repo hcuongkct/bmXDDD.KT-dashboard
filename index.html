@@ -328,7 +328,7 @@ async function openData(raw){const k=await crypto.subtle.importKey('raw',raw,'AE
   for(const c of COLS)S[c]=d[c]||[];
   try{const h=await(await fetch('hk1.enc.json?t='+Date.now(),{cache:'no-store'})).json();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(h.iv)},k,ub(h.ct));S.hk1=JSON.parse(new TextDecoder().decode(pt))}catch(_){S.hk1=null}if(d.cfg)S.cfg={...S.cfg,...d.cfg};
   S.gv.sort((a,b)=>(a.cd==='Thỉnh giảng')-(b.cd==='Thỉnh giảng')||a.ten.split(' ').pop().localeCompare(b.ten.split(' ').pop(),'vi'));
-  capNhat=new Date(d.capNhat).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});}
+  const fmt=t=>t?new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'chưa có';capNhat=`dữ liệu chính ${fmt(d.capNhat)} · lịch HK1 ${fmt(S.hk1&&S.hk1.capNhat)}`;}
 async function login(u,p){const us=await (await fetch('users.json?t='+Date.now(),{cache:'no-store'})).json();const x=us[u.trim().toLowerCase()];if(!x)throw new Error('Sai tên đăng nhập hoặc mật khẩu');
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
   const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(x.salt),iterations:x.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);

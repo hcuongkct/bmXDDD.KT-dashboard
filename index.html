@@ -118,7 +118,11 @@ hk1(){
     if(!hits.length)return'<span class="mut">—</span>';
     const gvs=[...new Set(hits.map(m=>m.gv))];
     return`<details><summary>${gvs.map(esc).join(', ')}</summary><ul>${hits.map(m=>`<li>${esc(m.mon)}${m.lich.find(x=>String(x.ca)===ca&&x.thu===thu)?.phong?' · '+esc(m.lich.find(x=>String(x.ca)===ca&&x.thu===thu).phong):''}</li>`).join('')}</ul></details>`};
-  const grid=`<div class="scrollbox"><table class="tkb"><thead><tr><th>Ca</th>${TH.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${CAS.map(([c,l])=>`<tr><th>${l}</th>${[2,3,4,5,6,7,8].map(t=>`<td>${cell(c,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const W=(window.hkTuan||1), LT=(d.lich_tuan||[]).filter(x=>x.tuan===W);
+  const cellW=(ca,thu)=>{const hit=LT.filter(x=>x.ca===ca&&x.thu===thu);if(!hit.length)return'<span class="mut">—</span>';
+    const gvs=[...new Set(hit.map(x=>x.gv))];return`<details><summary>${gvs.map(esc).join(', ')}</summary><ul>${hit.map(x=>`<li>${esc(x.mon)}${x.phong?' · '+esc(x.phong):''}</li>`).join('')}</ul></details>`};
+  const grid=`<div class="row"><button id="hkp">◀ Tuần trước</button><b>Tuần ${W}</b><button id="hkn">Tuần sau ▶</button></div><div class="scrollbox"><table class="tkb"><thead><tr><th>Ca</th>${TH.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${CAS.map(([c,l])=>`<tr><th>${l}</th>${[2,3,4,5,6,7,8].map(t=>`<td>${cellW(c,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const trung=(d.trung||[]).filter(x=>x.tuan===W).map(x=>`<li>${esc(x.gv)}: ${TH[x.thu-2]} · Ca ${x.ca} có ${x.lop.map(esc).join(' và ')}</li>`).join('');
   const chRows=CH.map(m=>`<tr><td>${esc(m.mon)}</td><td>${esc(m.gv)}</td><td>${esc(m.khoa)}</td><td>${esc((m.thoi_gian||[]).join(' ; '))}</td><td>${esc(m.tiet_buoi||'')}</td></tr>`).join('');
   const mons={};for(const m of DH){(mons[m.mon]??={gv:new Set(),lop:0}).gv.add(m.gv);mons[m.mon].lop++}
   const monRows=Object.entries(mons).sort((a,b)=>a[0].localeCompare(b[0],'vi')).map(([ten,v])=>`<tr><td>${esc(ten)}</td><td>${[...v.gv].map(esc).concat((d.ngoai_bm||{})[ten]||[]).map(esc).join(', ')}</td><td>${v.lop}</td><td><details><summary>Chuyên môn (thêm sau)</summary><span class="mut">${esc((d.chuyen_mon||{})[ten]||'Chưa nhập. Trưởng bộ môn bổ sung trong web Claude.')}</span></details></td></tr>`).join('');
@@ -127,7 +131,7 @@ hk1(){
   return`<h2>Lịch học HK1 2026-2027</h2>
   <h3>Bảng gọn: ai dạy ca nào</h3><div class="scrollbox"><table><thead><tr><th>Giảng viên</th><th>Số lớp</th><th>Thứ · Ca</th></tr></thead><tbody>${gon}</tbody></table></div>
   <p class="mut">Chỉ hiện môn do giảng viên bộ môn dạy. Các môn khác (ví dụ tiếng Anh, giải tích) không liệt kê.</p>
-  <h3>Hệ đại học (K66 trở về trước)</h3>${grid}
+  <h3>Hệ đại học (K66 trở về trước)</h3>${grid}${trung?`<div class="warn"><b>Trùng lịch tuần này:</b><ul>${trung}</ul></div>`:''}
   <h3>Hệ cao học (K33)</h3>${CH.length?`<div class="scrollbox"><table><thead><tr><th>Môn</th><th>Giảng viên</th><th>Khóa</th><th>Thời gian</th><th>Buổi</th></tr></thead><tbody>${chRows}</tbody></table></div>`:'<p class="mut">Chưa có dữ liệu.</p>'}
   <h3>Hệ sau đại học</h3><p class="mut">Chưa có file thời khóa biểu. Gửi file để thêm.</p>
   <h3>Hệ đào tạo tiến sĩ</h3><p class="mut">Chưa có file thời khóa biểu. Gửi file để thêm.</p>
@@ -299,6 +303,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(f.id==='fcfg'){const c={};for(const k in v)c[k]=+v[k];if(await save('cfg/heso',c))toast('Đã lưu hệ số')}});
 document.addEventListener('click',async e=>{const a=e.target.closest('a[data-rm]');if(a){e.preventDefault();const[id,g]=a.dataset.rm.split('|');const t=S.thi.find(x=>x.id===id);await save('thi/'+id,{...strip(t),coi:(t.coi||[]).filter(x=>x!==g)});return}
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(t.id==='hkp'){window.hkTuan=Math.max(1,(window.hkTuan||1)-1);render()}if(t.id==='hkn'){window.hkTuan=Math.min(15,(window.hkTuan||1)+1);render()}
   if(t.id==='wp'){weekOff--;render()}if(t.id==='wn'){weekOff++;render()}if(t.id==='wt'){weekOff=0;render()}
   if(t.id==='doimp')doImport();if(t.id==='cancel'){preview=null;render()}
   if(d.del){if(d.sure)await del(d.del);else{d.sure=1;t.textContent='Chắc chắn?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Xóa'}},3000)}}

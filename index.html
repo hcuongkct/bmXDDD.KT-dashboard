@@ -121,7 +121,7 @@ hk1(){
   const grid=`<div class="scrollbox"><table class="tkb"><thead><tr><th>Ca</th>${TH.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${CAS.map(([c,l])=>`<tr><th>${l}</th>${[2,3,4,5,6,7,8].map(t=>`<td>${cell(c,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const chRows=CH.map(m=>`<tr><td>${esc(m.mon)}</td><td>${esc(m.gv)}</td><td>${esc(m.khoa)}</td><td>${esc((m.thoi_gian||[]).join(' ; '))}</td><td>${esc(m.tiet_buoi||'')}</td></tr>`).join('');
   const mons={};for(const m of DH){(mons[m.mon]??={gv:new Set(),lop:0}).gv.add(m.gv);mons[m.mon].lop++}
-  const monRows=Object.entries(mons).sort((a,b)=>a[0].localeCompare(b[0],'vi')).map(([ten,v])=>`<tr><td>${esc(ten)}</td><td>${[...v.gv].map(esc).join(', ')}</td><td>${v.lop}</td><td><details><summary>Chuyên môn (thêm sau)</summary><span class="mut">${esc((d.chuyen_mon||{})[ten]||'Chưa nhập. Trưởng bộ môn bổ sung trong web Claude.')}</span></details></td></tr>`).join('');
+  const monRows=Object.entries(mons).sort((a,b)=>a[0].localeCompare(b[0],'vi')).map(([ten,v])=>`<tr><td>${esc(ten)}</td><td>${[...v.gv].map(esc).concat((d.ngoai_bm||{})[ten]||[]).map(esc).join(', ')}</td><td>${v.lop}</td><td><details><summary>Chuyên môn (thêm sau)</summary><span class="mut">${esc((d.chuyen_mon||{})[ten]||'Chưa nhập. Trưởng bộ môn bổ sung trong web Claude.')}</span></details></td></tr>`).join('');
   return`<h2>Lịch học HK1 2026-2027</h2>
   <p class="mut">Chỉ hiện môn do giảng viên bộ môn dạy. Các môn khác (ví dụ tiếng Anh, giải tích) không liệt kê.</p>
   <h3>Hệ đại học (K66 trở về trước)</h3>${grid}

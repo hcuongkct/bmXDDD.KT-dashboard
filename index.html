@@ -122,7 +122,10 @@ hk1(){
   const chRows=CH.map(m=>`<tr><td>${esc(m.mon)}</td><td>${esc(m.gv)}</td><td>${esc(m.khoa)}</td><td>${esc((m.thoi_gian||[]).join(' ; '))}</td><td>${esc(m.tiet_buoi||'')}</td></tr>`).join('');
   const mons={};for(const m of DH){(mons[m.mon]??={gv:new Set(),lop:0}).gv.add(m.gv);mons[m.mon].lop++}
   const monRows=Object.entries(mons).sort((a,b)=>a[0].localeCompare(b[0],'vi')).map(([ten,v])=>`<tr><td>${esc(ten)}</td><td>${[...v.gv].map(esc).concat((d.ngoai_bm||{})[ten]||[]).map(esc).join(', ')}</td><td>${v.lop}</td><td><details><summary>Chuyên môn (thêm sau)</summary><span class="mut">${esc((d.chuyen_mon||{})[ten]||'Chưa nhập. Trưởng bộ môn bổ sung trong web Claude.')}</span></details></td></tr>`).join('');
+  const per={};for(const m of DH)for(const x of m.lich){(per[m.gv]??={n:new Set(),ca:[]});per[m.gv].n.add(m.mon+m.lop);per[m.gv].ca.push(TH[x.thu-2]+' · Ca '+x.ca)}
+  const gon=Object.entries(per).sort((a,b)=>a[0].localeCompare(b[0],'vi')).map(([g,v])=>`<tr><td>${esc(g)}</td><td>${v.n.size}</td><td>${[...new Set(v.ca)].map(esc).join(', ')}</td></tr>`).join('');
   return`<h2>Lịch học HK1 2026-2027</h2>
+  <h3>Bảng gọn: ai dạy ca nào</h3><div class="scrollbox"><table><thead><tr><th>Giảng viên</th><th>Số lớp</th><th>Thứ · Ca</th></tr></thead><tbody>${gon}</tbody></table></div>
   <p class="mut">Chỉ hiện môn do giảng viên bộ môn dạy. Các môn khác (ví dụ tiếng Anh, giải tích) không liệt kê.</p>
   <h3>Hệ đại học (K66 trở về trước)</h3>${grid}
   <h3>Hệ cao học (K33)</h3>${CH.length?`<div class="scrollbox"><table><thead><tr><th>Môn</th><th>Giảng viên</th><th>Khóa</th><th>Thời gian</th><th>Buổi</th></tr></thead><tbody>${chRows}</tbody></table></div>`:'<p class="mut">Chưa có dữ liệu.</p>'}
@@ -130,7 +133,7 @@ hk1(){
   <h3>Hệ đào tạo tiến sĩ</h3><p class="mut">Chưa có file thời khóa biểu. Gửi file để thêm.</p>
   <h3>Môn học và người phụ trách</h3><div class="scrollbox"><table><thead><tr><th>Môn</th><th>Người dạy</th><th>Số lớp</th><th>Người có chuyên môn</th></tr></thead><tbody>${monRows}</tbody></table></div>`},
 tuan(){
-  const m=monday(0),a=iso(m),b=iso(addD(m,6)),t=today(),lim=iso(addD(new Date(),14));
+  const m=monday(weekOff),a=iso(m),b=iso(addD(m,6)),t=today(),lim=iso(addD(new Date(),14));
   const f=me;
   const buoi=S.lich.filter(l=>(!f||l.gv===f)).reduce((s,l)=>s+soBuoi(l,a,b),0);
   const thiTuan=S.thi.filter(x=>x.ngay>=a&&x.ngay<=b&&(!f||(x.coi||[]).includes(f))).length;
@@ -146,7 +149,7 @@ tuan(){
   <div class="two"><section><h3>Hạn chót 14 ngày tới</h3><ul class="dl">${dl.map(x=>`<li><span class="d${x.d<t?' r':''}">${x.d<t?'Quá hạn':dm(x.d)}</span><div>${x.h}</div></li>`).join('')||'<li><span></span><span class="mut">Không có hạn nào.</span></li>'}</ul>
   <h3>Thông báo</h3><ul class="dl">${tb.map(n=>`<li><span class="d">${dm(n.ngay)}</span><div><b>${esc(n.ten)}</b>${n.nd?'<br>'+esc(n.nd):''}${n.han?`<br><span class="mut">Hạn ${dm(n.han)}</span>`:''} <button class="sm ed" data-del="thongbao/${esc(n.id)}">Xóa</button></div></li>`).join('')||'<li><span></span><span class="mut">Chưa có thông báo.</span></li>'}</ul>
   <form id="ftb" class="ed" style="flex-direction:column;gap:8px;margin-top:10px"><input name="ten" required placeholder="Tiêu đề thông báo"><textarea name="nd" rows="2" placeholder="Nội dung (tùy chọn)"></textarea><div class="row" style="margin:0"><label>Hạn (tùy chọn)<input type="date" name="han"></label><button class="pri">Đăng</button></div></form></section>
-  <section><h3>Lịch tuần</h3>${weekGrid(0,f)}<p class="mut">Viền đỏ là ca coi thi. Chọn tên ở góc trên để xem riêng của mình.</p></section></div>`},
+  <section><h3>Lịch tuần</h3><div class="row"><button id="wp">◀ Tuần trước</button><button id="wt">Tuần này</button><button id="wn">Tuần sau ▶</button></div>${weekGrid(weekOff,f)}<p class="mut">Viền đỏ là ca coi thi. Chọn tên ở góc trên để xem riêng của mình.</p></section></div>`},
 lich(){
   const f=$('#fgv')?.value??me,m=monday(weekOff);
   return`<h2>Lịch dạy ${dm(iso(m))} – ${dm(iso(addD(m,6)))}</h2>

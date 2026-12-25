@@ -100,6 +100,7 @@ function tong(id){const g=G(id)||{};
   const gd=S.lich.filter(l=>l.gv===id&&!/HK1/.test(l.hk||'')).reduce((s,l)=>s+gioLich(l),0)+hk1Gio(id);
   const kh=S.khoahoc.filter(k=>k.gv===id&&k.tt==='Đã duyệt').reduce((s,k)=>s+(+k.gio||0),0);
   return{gd,kh,ct:S.thi.filter(t=>(t.coi||[]).includes(id)).length,dmGD:+g.dmGD||0,dmKH:+g.dmKH||0,viec:S.viec.filter(v=>v.gv===id&&v.tt!=='Xong').length}}
+const barHK=(id,m)=>{const a=hk1Gio(id),b=S.lich.filter(l=>l.gv===id&&!/HK1/.test(l.hk||'')).reduce((s,l)=>s+gioLich(l),0);const tot=a+b;if(!tot&&!m)return'<span class="mut">—</span>';const base=m||tot;const p1=Math.min(100,a/base*100),p2=Math.min(100-p1,b/base*100);return`<div class="bar" style="display:flex" title="HK1 ${a.toFixed(0)} · HK2 ${b.toFixed(0)}"><i style="width:${p1.toFixed(1)}%;background:#000"></i><i style="width:${p2.toFixed(1)}%;background:#1e88e5"></i></div>`};
 const bar=(v,m)=>{if(!m)return'<span class="mut">—</span>';const p=Math.min(100,v/m*100);return`<div class="bar"><i class="${p<50?'lo':''}" style="width:${p.toFixed(0)}%"></i></div>`};
 function evDay(d,f){const s=iso(d),k=(d.getDay()+6)%7,out=[];
   for(const l of S.lich){if(f&&l.gv!==f)continue;if(l.thu!==DAYS[k]||s<l.tu||s>l.den)continue;out.push({k:+l.tiet.split(',')[0]||0,h:`<div class="ev ${/HK1/.test(l.hk||'')?'hk1':'hk2'}"><b>Tiết ${esc(l.tiet.split(',')[0])}–${esc(l.tiet.split(',').pop())} · ${esc(l.phong)}</b>${esc(l.mon)}<br><span class="mut">${esc(gvName(l.gv))}</span></div>`})}
@@ -202,9 +203,9 @@ khoahoc(){
 thongke(){
   return`<h2>Thống kê định mức</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Giảng viên</th><th>Giảng dạy năm học (giờ, HK1 + HK2)</th><th></th><th>NCKH (đã duyệt)</th><th></th><th>Ca coi thi</th><th>Việc mở</th></tr></thead><tbody>
-  ${S.gv.map(g=>{const t=tong(g.id);return`<tr${g.id===me?' style="font-weight:700"':''}><td><a href="#thongke" data-gvd="${esc(g.id)}">${esc(g.ten)}</a> <span class="mut">${esc(g.hh||g.cd||'')}</span></td><td class="n">${t.gd.toFixed(0)}${t.dmGD?' / '+t.dmGD:''}</td><td>${bar(t.gd,t.dmGD)}</td><td class="n">${t.kh.toFixed(0)}${t.dmKH?' / '+t.dmKH:''}</td><td>${bar(t.kh,t.dmKH)}</td><td class="n">${t.ct}</td><td class="n">${t.viec}</td></tr>`}).join('')}
+  ${S.gv.map(g=>{const t=tong(g.id);return`<tr${g.id===me?' style="font-weight:700"':''}><td><a href="#thongke" data-gvd="${esc(g.id)}">${esc(g.ten)}</a> <span class="mut">${esc(g.hh||g.cd||'')}</span></td><td class="n">${t.gd.toFixed(0)}${t.dmGD?' / '+t.dmGD:''}</td><td>${barHK(g.id,t.dmGD)}</td><td class="n">${t.kh.toFixed(0)}${t.dmKH?' / '+t.dmKH:''}</td><td>${bar(t.kh,t.dmKH)}</td><td class="n">${t.ct}</td><td class="n">${t.viec}</td></tr>`}).join('')}
   </tbody></table></div>
-  ${window.gvDet?gvDetail(window.gvDet):''}<p class="mut">Giờ giảng = số buổi thực tế (đếm theo lịch) × số tiết × hệ số theo kiểu học. Đây là ước tính, cần đối chiếu quy định quy đổi giờ chuẩn của Trường.</p>
+  ${window.gvDet?gvDetail(window.gvDet):''}<p class="mut"><span style="color:#000;font-weight:700">■ Đen</span> = HK1 2026-2027 · <span style="color:#1e88e5;font-weight:700">■ Xanh</span> = HK2 2026-2027 (thanh dài bằng định mức, hoặc tổng giờ nếu chưa có định mức)</p><p class="mut">Giờ giảng = số buổi thực tế (đếm theo lịch) × số tiết × hệ số theo kiểu học. Đây là ước tính, cần đối chiếu quy định quy đổi giờ chuẩn của Trường.</p>
   <form id="fcfg" class="row ed">${Object.keys(S.cfg).map(k=>`<label>Hệ số ${k}<input type="number" step="0.1" name="${k}" value="${esc(S.cfg[k])}" style="width:90px"></label>`).join('')}<button>Lưu hệ số</button></form>`},
 mon(){
   const q=($('#qm')?.value||'').toLowerCase();
